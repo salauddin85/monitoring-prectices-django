@@ -1,0 +1,49 @@
+{% comment %}
+Usage: {% include 'partials/article_card.html' with article=article %}
+{% endcomment %}
+<article class="bg-white rounded-xl shadow-sm hover:shadow-md transition overflow-hidden border border-gray-100 flex flex-col h-full">
+    <!-- Thumbnail -->
+    <a href="{{ article.get_absolute_url }}" class="block overflow-hidden aspect-video bg-gray-100">
+        {% if article.thumbnail %}
+        <img src="{{ article.thumbnail.url }}" alt="{{ article.title }}"
+             class="w-full h-full object-cover hover:scale-105 transition duration-300">
+        {% else %}
+        <div class="w-full h-full flex items-center justify-center text-5xl bg-gradient-to-br from-blue-50 to-blue-100">
+            {% if article.category %}{{ article.category.icon }}{% else %}📰{% endif %}
+        </div>
+        {% endif %}
+    </a>
+
+    <div class="p-4 flex flex-col flex-1">
+        <!-- Badges -->
+        <div class="flex items-center gap-2 mb-2 flex-wrap">
+            {% if article.is_breaking %}
+            <span class="bg-red-600 text-white text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">BREAKING</span>
+            {% endif %}
+            {% if article.is_featured %}
+            <span class="bg-yellow-400 text-yellow-900 text-xs font-bold px-2 py-0.5 rounded-full">⭐ FEATURED</span>
+            {% endif %}
+            {% if article.category %}
+            <a href="{{ article.category.get_absolute_url }}"
+               class="bg-blue-100 text-blue-700 text-xs font-medium px-2 py-0.5 rounded-full hover:bg-blue-200 transition">
+                {{ article.category.icon }} {{ article.category.name }}
+            </a>
+            {% endif %}
+        </div>
+
+        <!-- Title -->
+        <h3 class="font-bold text-gray-900 text-base mb-2 line-clamp-2 flex-1">
+            <a href="{{ article.get_absolute_url }}" class="hover:text-blue-600 transition">{{ article.title }}</a>
+        </h3>
+
+        <!-- Summary -->
+        <p class="text-gray-500 text-sm line-clamp-2 mb-3">{{ article.summary }}</p>
+
+        <!-- Meta -->
+        <div class="flex items-center justify-between text-xs text-gray-400 mt-auto pt-3 border-t border-gray-100">
+            <span>👤 {{ article.author.get_full_name|default:article.author.username }}</span>
+            <span>{{ article.published_at|date:"M d, Y" }}</span>
+            <span>👁 {{ article.views_count }} · {{ article.reading_time }}m read</span>
+        </div>
+    </div>
+</article>

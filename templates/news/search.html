@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-2xl font-bold text-gray-900 mb-5">🔍 Search Articles</h1>
+    <form method="get" class="flex mb-8">
+        {{ form.q }}
+        <button type="submit" class="px-5 py-2 bg-blue-600 text-white rounded-r-lg hover:bg-blue-700 transition font-medium">Search</button>
+    </form>
+    {% if query %}
+    <p class="text-gray-500 text-sm mb-5">Results for: <strong class="text-gray-800">"{{ query }}"</strong></p>
+    {% if articles %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {% for article in articles %}{% include 'partials/article_card.html' %}{% endfor %}
+    </div>
+    {% if articles.has_other_pages %}
+    <div class="flex justify-center gap-2 mt-8">
+        {% if articles.has_previous %}<a href="?q={{ query }}&page={{ articles.previous_page_number }}" class="px-4 py-2 bg-white border rounded-lg text-sm hover:bg-gray-50">← Prev</a>{% endif %}
+        <span class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm">{{ articles.number }} / {{ articles.paginator.num_pages }}</span>
+        {% if articles.has_next %}<a href="?q={{ query }}&page={{ articles.next_page_number }}" class="px-4 py-2 bg-white border rounded-lg text-sm hover:bg-gray-50">Next →</a>{% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="bg-white rounded-xl p-12 text-center border border-dashed border-gray-200">
+        <p class="text-4xl mb-3">🔍</p>
+        <p class="text-gray-500">No results found for "{{ query }}".</p>
+    </div>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

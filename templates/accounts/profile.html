@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="bg-gradient-to-r from-blue-600 to-blue-800 px-6 py-8 text-center text-white">
+            <div class="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-3">
+                {{ user.username|first|upper }}
+            </div>
+            <h1 class="text-2xl font-bold">{{ user.get_full_name|default:user.username }}</h1>
+            <p class="text-blue-200 text-sm mt-1">@{{ user.username }}</p>
+            {% if user.email %}<p class="text-blue-200 text-sm">{{ user.email }}</p>{% endif %}
+        </div>
+        <div class="p-6">
+            <div class="grid grid-cols-3 gap-4 mb-6 text-center">
+                <div class="bg-blue-50 rounded-xl p-4">
+                    <p class="text-2xl font-bold text-blue-700">{{ user.articles.count }}</p>
+                    <p class="text-xs text-gray-500 mt-1">Total Articles</p>
+                </div>
+                <div class="bg-green-50 rounded-xl p-4">
+                    <p class="text-2xl font-bold text-green-700">{{ user.articles.filter.count|default:"0" }}</p>
+                    <p class="text-xs text-gray-500 mt-1">Published</p>
+                </div>
+                <div class="bg-purple-50 rounded-xl p-4">
+                    <p class="text-2xl font-bold text-purple-700">{{ user.comments.count }}</p>
+                    <p class="text-xs text-gray-500 mt-1">Comments</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <a href="{% url 'accounts:profile_update' %}" class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition text-sm font-medium">✏️ Edit Profile</a>
+                <a href="{% url 'accounts:password_change' %}" class="border border-gray-300 text-gray-700 px-5 py-2 rounded-lg hover:bg-gray-50 transition text-sm font-medium">🔒 Change Password</a>
+                <a href="{% url 'news:my_articles' %}" class="border border-gray-300 text-gray-700 px-5 py-2 rounded-lg hover:bg-gray-50 transition text-sm font-medium">📝 My Articles</a>
+                <a href="{% url 'news:article_create' %}" class="border border-green-300 text-green-700 px-5 py-2 rounded-lg hover:bg-green-50 transition text-sm font-medium">✏️ Write Article</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

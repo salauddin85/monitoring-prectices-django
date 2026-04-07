@@ -1,0 +1,54 @@
+<nav class="bg-white shadow-md sticky top-0 z-50">
+    <div class="container mx-auto px-4">
+        <div class="flex items-center justify-between h-16">
+
+            <!-- Logo -->
+            <a href="{% url 'news:home' %}" class="flex items-center gap-2">
+                <span class="text-2xl">📰</span>
+                <span class="text-xl font-bold text-blue-700">NewsPortal</span>
+            </a>
+
+            <!-- Desktop Nav -->
+            <div class="hidden md:flex items-center gap-6">
+                <a href="{% url 'news:home' %}" class="text-gray-700 hover:text-blue-600 font-medium transition">Home</a>
+                {% for cat in all_categories %}
+                <a href="{{ cat.get_absolute_url }}" class="text-gray-700 hover:text-blue-600 text-sm transition">
+                    {{ cat.icon }} {{ cat.name }}
+                </a>
+                {% endfor %}
+            </div>
+
+            <!-- Search + Auth -->
+            <div class="flex items-center gap-3">
+                <!-- Search -->
+                <form method="get" action="{% url 'news:search' %}" class="hidden md:flex">
+                    <input type="text" name="q" placeholder="Search..."
+                        class="px-3 py-1.5 text-sm border border-gray-300 rounded-l-lg focus:outline-none focus:ring-1 focus:ring-blue-500 w-40">
+                    <button type="submit" class="px-3 py-1.5 bg-blue-600 text-white rounded-r-lg hover:bg-blue-700 text-sm">🔍</button>
+                </form>
+
+                {% if user.is_authenticated %}
+                <div class="relative group">
+                    <button class="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition">
+                        👤 {{ user.username }}
+                        <span class="text-xs">▾</span>
+                    </button>
+                    <div class="absolute right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg w-48 hidden group-hover:block z-50">
+                        <a href="{% url 'accounts:profile' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">👤 Profile</a>
+                        <a href="{% url 'news:my_articles' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">📝 My Articles</a>
+                        <a href="{% url 'news:article_create' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">✏️ Write Article</a>
+                        {% if user.is_staff %}
+                        <a href="/admin/" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">⚙️ Admin Panel</a>
+                        {% endif %}
+                        <hr class="my-1">
+                        <a href="{% url 'accounts:logout' %}" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50">🚪 Logout</a>
+                    </div>
+                </div>
+                {% else %}
+                <a href="{% url 'accounts:login' %}" class="px-4 py-2 text-sm font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition">Login</a>
+                <a href="{% url 'accounts:register' %}" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>

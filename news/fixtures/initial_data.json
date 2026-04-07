@@ -1,0 +1,57 @@
+[
+  {
+    "model": "news.category",
+    "pk": 1,
+    "fields": { "name": "Politics", "slug": "politics", "description": "Political news and analysis", "icon": "🏛️", "created_at": "2025-01-01T00:00:00Z" }
+  },
+  {
+    "model": "news.category",
+    "pk": 2,
+    "fields": { "name": "Technology", "slug": "technology", "description": "Tech news and innovation", "icon": "💻", "created_at": "2025-01-01T00:00:00Z" }
+  },
+  {
+    "model": "news.category",
+    "pk": 3,
+    "fields": { "name": "Sports", "slug": "sports", "description": "Sports news and updates", "icon": "⚽", "created_at": "2025-01-01T00:00:00Z" }
+  },
+  {
+    "model": "news.category",
+    "pk": 4,
+    "fields": { "name": "Economy", "slug": "economy", "description": "Business and economic news", "icon": "📈", "created_at": "2025-01-01T00:00:00Z" }
+  },
+  {
+    "model": "news.category",
+    "pk": 5,
+    "fields": { "name": "Science", "slug": "science", "description": "Science and research news", "icon": "🔬", "created_at": "2025-01-01T00:00:00Z" }
+  },
+  {
+    "model": "news.category",
+    "pk": 6,
+    "fields": { "name": "Health", "slug": "health", "description": "Health and medicine news", "icon": "🏥", "created_at": "2025-01-01T00:00:00Z" }
+  },
+  {
+    "model": "news.tag",
+    "pk": 1,
+    "fields": { "name": "breaking", "slug": "breaking" }
+  },
+  {
+    "model": "news.tag",
+    "pk": 2,
+    "fields": { "name": "ai", "slug": "ai" }
+  },
+  {
+    "model": "news.tag",
+    "pk": 3,
+    "fields": { "name": "devops", "slug": "devops" }
+  },
+  {
+    "model": "news.tag",
+    "pk": 4,
+    "fields": { "name": "django", "slug": "django" }
+  },
+  {
+    "model": "news.tag",
+    "pk": 5,
+    "fields": { "name": "monitoring", "slug": "monitoring" }
+  }
+]

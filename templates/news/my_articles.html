@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">📝 My Articles</h1>
+            <p class="text-gray-500 text-sm mt-1">
+                <span class="text-green-600 font-medium">{{ published_count }} published</span> ·
+                <span class="text-yellow-600 font-medium">{{ draft_count }} drafts</span>
+            </p>
+        </div>
+        <a href="{% url 'news:article_create' %}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm font-medium">
+            ✏️ Write New
+        </a>
+    </div>
+
+    {% if articles %}
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="divide-y divide-gray-100">
+            {% for article in articles %}
+            <div class="p-4 flex items-center gap-4 hover:bg-gray-50 transition">
+                {% if article.thumbnail %}
+                <img src="{{ article.thumbnail.url }}" class="w-16 h-12 object-cover rounded-lg shrink-0">
+                {% else %}
+                <div class="w-16 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-xl shrink-0">
+                    {% if article.category %}{{ article.category.icon }}{% else %}📰{% endif %}
+                </div>
+                {% endif %}
+                <div class="flex-1 min-w-0">
+                    <p class="font-semibold text-gray-900 truncate">{{ article.title }}</p>
+                    <div class="flex items-center gap-3 mt-1 text-xs text-gray-400">
+                        <span class="{% if article.status == 'published' %}text-green-600{% elif article.status == 'draft' %}text-yellow-600{% else %}text-gray-500{% endif %} font-medium capitalize">
+                            ● {{ article.status }}
+                        </span>
+                        <span>{{ article.created_at|date:"M d, Y" }}</span>
+                        <span>👁 {{ article.views_count }}</span>
+                        {% if article.category %}<span>{{ article.category.icon }} {{ article.category.name }}</span>{% endif %}
+                    </div>
+                </div>
+                <div class="flex gap-2 shrink-0">
+                    <a href="{{ article.get_absolute_url }}" class="text-xs px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition">View</a>
+                    <a href="{% url 'news:article_update' article.slug %}" class="text-xs px-3 py-1.5 bg-yellow-50 text-yellow-700 rounded-lg hover:bg-yellow-100 transition">Edit</a>
+                    <a href="{% url 'news:article_delete' article.slug %}" class="text-xs px-3 py-1.5 bg-red-50 text-red-700 rounded-lg hover:bg-red-100 transition">Delete</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if articles.has_other_pages %}
+    <div class="flex justify-center gap-2 mt-6">
+        {% if articles.has_previous %}
+        <a href="?page={{ articles.previous_page_number }}" class="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm hover:bg-gray-50 transition">← Prev</a>
+        {% endif %}
+        <span class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm">{{ articles.number }} / {{ articles.paginator.num_pages }}</span>
+        {% if articles.has_next %}
+        <a href="?page={{ articles.next_page_number }}" class="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm hover:bg-gray-50 transition">Next →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="bg-white rounded-xl p-12 text-center border border-dashed border-gray-200">
+        <p class="text-4xl mb-3">📭</p>
+        <p class="text-gray-500 mb-4">You haven't written any articles yet.</p>
+        <a href="{% url 'news:article_create' %}" class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition text-sm">Write Your First Article</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

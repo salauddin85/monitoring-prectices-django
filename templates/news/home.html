@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Hero / Featured Section -->
+{% if featured_articles %}
+<section class="mb-10">
+    <div class="flex items-center gap-2 mb-4">
+        <span class="w-1 h-6 bg-blue-600 rounded-full"></span>
+        <h2 class="text-xl font-bold text-gray-800">Featured Stories</h2>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Main featured -->
+        {% with article=featured_articles.0 %}
+        <div class="lg:col-span-2 relative rounded-2xl overflow-hidden shadow-lg group" style="min-height:380px">
+            {% if article.thumbnail %}
+            <img src="{{ article.thumbnail.url }}" alt="{{ article.title }}"
+                 class="w-full h-full object-cover absolute inset-0 group-hover:scale-105 transition duration-500">
+            {% else %}
+            <div class="absolute inset-0 bg-gradient-to-br from-blue-700 to-blue-900 flex items-center justify-center text-8xl">
+                {% if article.category %}{{ article.category.icon }}{% else %}📰{% endif %}
+            </div>
+            {% endif %}
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+            <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
+                {% if article.category %}
+                <span class="bg-blue-500 text-white text-xs font-medium px-3 py-1 rounded-full mb-2 inline-block">
+                    {{ article.category.icon }} {{ article.category.name }}
+                </span>
+                {% endif %}
+                <h2 class="text-2xl font-bold mb-2 leading-tight">
+                    <a href="{{ article.get_absolute_url }}" class="hover:text-blue-300 transition">{{ article.title }}</a>
+                </h2>
+                <p class="text-gray-300 text-sm line-clamp-2">{{ article.summary }}</p>
+                <div class="flex items-center gap-3 mt-3 text-xs text-gray-400">
+                    <span>{{ article.author.get_full_name|default:article.author.username }}</span>
+                    <span>{{ article.published_at|date:"M d, Y" }}</span>
+                    <span>{{ article.reading_time }}m read</span>
+                </div>
+            </div>
+        </div>
+        {% endwith %}
+
+        <!-- Side featured -->
+        <div class="flex flex-col gap-4">
+            {% for article in featured_articles|slice:"1:4" %}
+            <div class="bg-white rounded-xl shadow-sm hover:shadow-md transition p-3 flex gap-3 border border-gray-100">
+                {% if article.thumbnail %}
+                <img src="{{ article.thumbnail.url }}" alt="{{ article.title }}"
+                     class="w-20 h-16 object-cover rounded-lg shrink-0">
+                {% else %}
+                <div class="w-20 h-16 bg-blue-50 rounded-lg flex items-center justify-center text-2xl shrink-0">
+                    {% if article.category %}{{ article.category.icon }}{% else %}📰{% endif %}
+                </div>
+                {% endif %}
+                <div class="flex-1 min-w-0">
+                    <p class="font-semibold text-sm text-gray-900 line-clamp-2 mb-1">
+                        <a href="{{ article.get_absolute_url }}" class="hover:text-blue-600 transition">{{ article.title }}</a>
+                    </p>
+                    <p class="text-xs text-gray-400">{{ article.published_at|date:"M d, Y" }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Main Content + Sidebar -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+    <!-- Latest News -->
+    <div class="lg:col-span-2">
+        <div class="flex items-center gap-2 mb-5">
+            <span class="w-1 h-6 bg-blue-600 rounded-full"></span>
+            <h2 class="text-xl font-bold text-gray-800">Latest News</h2>
+        </div>
+
+        {% if latest_articles %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {% for article in latest_articles %}
+            {% include 'partials/article_card.html' %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-white rounded-xl p-10 text-center border border-dashed border-gray-200">
+            <p class="text-4xl mb-3">📭</p>
+            <p class="text-gray-500">No articles published yet.</p>
+            {% if user.is_authenticated %}
+            <a href="{% url 'news:article_create' %}" class="mt-4 inline-block bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition text-sm">
+                Write the first article
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="space-y-6">
+
+        <!-- Popular -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="bg-blue-600 px-4 py-3">
+                <h3 class="text-white font-bold">🔥 Most Popular</h3>
+            </div>
+            <div class="divide-y divide-gray-100">
+                {% for article in popular_articles %}
+                <div class="p-3 flex gap-3 hover:bg-gray-50 transition">
+                    <span class="text-2xl font-bold text-blue-200 w-8 shrink-0">{{ forloop.counter }}</span>
+                    <div>
+                        <p class="text-sm font-medium text-gray-800 line-clamp-2">
+                            <a href="{{ article.get_absolute_url }}" class="hover:text-blue-600 transition">{{ article.title }}</a>
+                        </p>
+                        <p class="text-xs text-gray-400 mt-1">👁 {{ article.views_count }} views</p>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="p-4 text-sm text-gray-400">No articles yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Categories -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="bg-gray-800 px-4 py-3">
+                <h3 class="text-white font-bold">📂 Categories</h3>
+            </div>
+            <div class="p-4 flex flex-wrap gap-2">
+                {% for cat in all_categories %}
+                <a href="{{ cat.get_absolute_url }}"
+                   class="bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1">
+                    {{ cat.icon }} {{ cat.name }}
+                    <span class="bg-blue-200 text-blue-800 text-xs px-1.5 py-0.5 rounded-full">{{ cat.article_count }}</span>
+                </a>
+                {% empty %}
+                <p class="text-sm text-gray-400">No categories yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Write CTA -->
+        {% if user.is_authenticated %}
+        <div class="bg-gradient-to-br from-blue-600 to-blue-800 rounded-xl p-5 text-white text-center">
+            <p class="text-3xl mb-2">✏️</p>
+            <h3 class="font-bold text-lg mb-2">Share Your Story</h3>
+            <p class="text-blue-200 text-sm mb-4">Write and publish your article today.</p>
+            <a href="{% url 'news:article_create' %}"
+               class="bg-white text-blue-700 px-5 py-2 rounded-lg font-medium text-sm hover:bg-blue-50 transition inline-block">
+                Write Article
+            </a>
+        </div>
+        {% else %}
+        <div class="bg-gradient-to-br from-gray-700 to-gray-900 rounded-xl p-5 text-white text-center">
+            <p class="text-3xl mb-2">🔐</p>
+            <h3 class="font-bold text-lg mb-2">Join NewsPortal</h3>
+            <p class="text-gray-300 text-sm mb-4">Register to write and share articles.</p>
+            <a href="{% url 'accounts:register' %}"
+               class="bg-blue-500 text-white px-5 py-2 rounded-lg font-medium text-sm hover:bg-blue-600 transition inline-block">
+                Register Free
+            </a>
+        </div>
+        {% endif %}
+
+    </aside>
+</div>
+
+{% endblock %}

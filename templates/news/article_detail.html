@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+    <!-- Article -->
+    <article class="lg:col-span-2">
+        <div class="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100">
+
+            <!-- Thumbnail -->
+            {% if article.thumbnail %}
+            <div class="aspect-video overflow-hidden">
+                <img src="{{ article.thumbnail.url }}" alt="{{ article.title }}" class="w-full h-full object-cover">
+            </div>
+            {% endif %}
+
+            <div class="p-6 lg:p-8">
+                <!-- Badges -->
+                <div class="flex flex-wrap gap-2 mb-4">
+                    {% if article.is_breaking %}
+                    <span class="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full animate-pulse">🔴 BREAKING NEWS</span>
+                    {% endif %}
+                    {% if article.is_featured %}
+                    <span class="bg-yellow-400 text-yellow-900 text-xs font-bold px-3 py-1 rounded-full">⭐ FEATURED</span>
+                    {% endif %}
+                    {% if article.category %}
+                    <a href="{{ article.category.get_absolute_url }}" class="bg-blue-100 text-blue-700 text-xs font-medium px-3 py-1 rounded-full hover:bg-blue-200 transition">
+                        {{ article.category.icon }} {{ article.category.name }}
+                    </a>
+                    {% endif %}
+                </div>
+
+                <!-- Title -->
+                <h1 class="text-2xl lg:text-3xl font-bold text-gray-900 mb-4 leading-tight">{{ article.title }}</h1>
+
+                <!-- Meta -->
+                <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500 mb-6 pb-6 border-b border-gray-100">
+                    <span class="flex items-center gap-1">👤 <strong class="text-gray-700">{{ article.author.get_full_name|default:article.author.username }}</strong></span>
+                    <span>📅 {{ article.published_at|date:"F d, Y" }}</span>
+                    <span>⏱ {{ article.reading_time }} min read</span>
+                    <span>👁 {{ article.views_count }} views</span>
+                    {% if user == article.author %}
+                    <div class="ml-auto flex gap-2">
+                        <a href="{% url 'news:article_update' article.slug %}" class="bg-yellow-50 text-yellow-700 border border-yellow-200 px-3 py-1 rounded-lg text-xs hover:bg-yellow-100 transition">✏️ Edit</a>
+                        <a href="{% url 'news:article_delete' article.slug %}" class="bg-red-50 text-red-700 border border-red-200 px-3 py-1 rounded-lg text-xs hover:bg-red-100 transition">🗑 Delete</a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Summary -->
+                <p class="text-gray-600 text-lg italic border-l-4 border-blue-500 pl-4 mb-6 bg-blue-50 py-3 rounded-r-lg">{{ article.summary }}</p>
+
+                <!-- Content -->
+                <div class="article-content text-gray-700 leading-relaxed text-base">{{ article.content|linebreaks }}</div>
+
+                <!-- Tags -->
+                {% if article.tags.all %}
+                <div class="mt-6 pt-6 border-t border-gray-100 flex flex-wrap items-center gap-2">
+                    <span class="text-sm text-gray-500 font-medium">Tags:</span>
+                    {% for tag in article.tags.all %}
+                    <a href="{% url 'news:tag' tag.slug %}"
+                       class="bg-gray-100 text-gray-600 hover:bg-blue-100 hover:text-blue-700 px-3 py-1 rounded-full text-xs transition">
+                        #{{ tag.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Comments Section -->
+        <div class="mt-8 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-5">💬 Comments ({{ comments.count }})</h2>
+
+            {% if user.is_authenticated %}
+            <form method="post" class="mb-8">
+                {% csrf_token %}
+                <div class="mb-3">
+                    {{ comment_form.content }}
+                </div>
+                <button type="submit" class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition font-medium text-sm">
+                    Post Comment
+                </button>
+            </form>
+            {% else %}
+            <div class="bg-gray-50 rounded-lg p-4 mb-6 text-center border border-gray-200">
+                <p class="text-gray-600 text-sm">
+                    <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="text-blue-600 font-medium hover:underline">Login</a>
+                    to post a comment.
+                </p>
+            </div>
+            {% endif %}
+
+            <!-- Comment list -->
+            <div class="space-y-4">
+                {% for comment in comments %}
+                <div class="flex gap-3 p-4 bg-gray-50 rounded-xl">
+                    <div class="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center text-sm font-bold text-blue-700 shrink-0">
+                        {{ comment.author.username|first|upper }}
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-semibold text-sm text-gray-800">{{ comment.author.get_full_name|default:comment.author.username }}</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-gray-400">{{ comment.created_at|date:"M d, Y H:i" }}</span>
+                                {% if user == comment.author %}
+                                <form method="post" action="{% url 'news:comment_delete' comment.pk %}" class="inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-xs text-red-400 hover:text-red-600 transition" onclick="return confirm('Delete comment?')">✕</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <p class="text-gray-600 text-sm">{{ comment.content }}</p>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-center text-gray-400 py-6 text-sm">No comments yet. Be the first!</p>
+                {% endfor %}
+            </div>
+        </div>
+    </article>
+
+    <!-- Sidebar -->
+    <aside class="space-y-6">
+        <!-- Related Articles -->
+        {% if related_articles %}
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="bg-blue-600 px-4 py-3">
+                <h3 class="text-white font-bold">📌 Related Articles</h3>
+            </div>
+            <div class="divide-y divide-gray-100">
+                {% for rel in related_articles %}
+                <div class="p-3 hover:bg-gray-50 transition">
+                    <p class="text-sm font-medium text-gray-800 line-clamp-2">
+                        <a href="{{ rel.get_absolute_url }}" class="hover:text-blue-600 transition">{{ rel.title }}</a>
+                    </p>
+                    <p class="text-xs text-gray-400 mt-1">{{ rel.published_at|date:"M d, Y" }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Categories -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="bg-gray-800 px-4 py-3">
+                <h3 class="text-white font-bold">📂 Categories</h3>
+            </div>
+            <div class="p-4 flex flex-wrap gap-2">
+                {% for cat in all_categories %}
+                <a href="{{ cat.get_absolute_url }}"
+                   class="bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg text-sm transition">
+                    {{ cat.icon }} {{ cat.name }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </aside>
+
+</div>
+{% endblock %}
